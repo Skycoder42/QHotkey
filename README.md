@@ -12,8 +12,6 @@ The QHotkey is a class that can be used to create hotkeys/global shortcuts, aka 
 - Thread-Safe - Can be used on all threads (See section Thread safety)
 - Allows usage of native keycodes and modifiers, if needed
 
-**Note:** Wayland is only supported on compositors that implement the experimental [xx-hotkey-v1](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/experimental/xx-hotkey/xx-hotkey-v1.xml) protocol, and only when building with Qt 6.5 or later. Use `QHotkey::isPlatformSupported()` to find out at runtime. See section Wayland for details.
-
 ## Building
 
 QHotkey supports both Qt6 and Qt5. When using Qt6, version 6.2.0 or later required. It can be built using the CMake building system.
@@ -101,6 +99,8 @@ This will turn all warnings of QHotkey of (It only uses warnings for now, that's
 ## Wayland
 
 On Wayland, hotkeys are bound through the [xx-hotkey-v1](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/experimental/xx-hotkey/xx-hotkey-v1.xml) protocol when advertised by the compositor. If the compositor does not implement that protocol, then global shortcuts will not work.
+
+See [current compositor support](https://wayland.app/protocols/xx-hotkey-v1#compositor-support).
 
 ## Thread safety
 The QHotkey class itself is reentrant - which means you can create as many instances as required on any thread. This allows you to use the QHotkey on all threads. **But** you should never use the QHotkey instance on a thread that is different from the one the instance belongs to! Internally the system uses a singleton instance that handles the hotkey events and distributes them to the QHotkey instances. This internal class is completely threadsafe.
