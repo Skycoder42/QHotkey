@@ -280,6 +280,17 @@ void QHotkeyPrivate::releaseShortcut(QHotkey::NativeShortcut shortcut)
 		signal.invoke(hkey, Qt::QueuedConnection);
 }
 
+void QHotkeyPrivate::revokeShortcut(QHotkey::NativeShortcut shortcut)
+{
+	QMetaMethod signal = QMetaMethod::fromSignal(&QHotkey::registeredChanged);
+	const QList<QHotkey*> hotkeys = shortcuts.values(shortcut);
+	shortcuts.remove(shortcut);
+	for(QHotkey *hkey : hotkeys) {
+		hkey->_registered = false;
+		signal.invoke(hkey, Qt::QueuedConnection, Q_ARG(bool, false));
+	}
+}
+
 void QHotkeyPrivate::addMappingInvoked(Qt::Key keycode, Qt::KeyboardModifiers modifiers, QHotkey::NativeShortcut nativeShortcut)
 {
 	mapping.insert({keycode, modifiers}, nativeShortcut);

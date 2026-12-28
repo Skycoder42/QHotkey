@@ -32,6 +32,7 @@ public:
 protected:
 	void activateShortcut(QHotkey::NativeShortcut shortcut);
 	void releaseShortcut(QHotkey::NativeShortcut shortcut);
+	void revokeShortcut(QHotkey::NativeShortcut shortcut);
 
 	virtual quint32 nativeKeycode(Qt::Key keycode, bool &ok) = 0;//platform implement
 	virtual quint32 nativeModifiers(Qt::KeyboardModifiers modifiers, bool &ok) = 0;//platform implement
@@ -58,5 +59,17 @@ private:
 	{\
 		return hotkeyPrivate;\
 	}
+
+namespace QHotkeyBackend {
+#ifdef QHOTKEY_HAVE_X11
+QHotkeyPrivate *x11Instance();
+bool x11PlatformSupported();
+#endif
+#ifdef QHOTKEY_HAVE_WAYLAND
+QHotkeyPrivate *waylandInstance();
+bool waylandPlatformActive();
+bool waylandPlatformSupported();
+#endif
+}
 
 #endif // QHOTKEY_P_H

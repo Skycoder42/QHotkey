@@ -54,9 +54,14 @@ private:
 		static int handleError(Display *display, XErrorEvent *error);
 	};
 };
-NATIVE_INSTANCE(QHotkeyPrivateX11)
+Q_GLOBAL_STATIC(QHotkeyPrivateX11, hotkeyPrivateX11)
 
-bool QHotkeyPrivate::isPlatformSupported()
+QHotkeyPrivate *QHotkeyBackend::x11Instance()
+{
+	return hotkeyPrivateX11;
+}
+
+bool QHotkeyBackend::x11PlatformSupported()
 {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 2, 0)
 	return qGuiApp->nativeInterface<QNativeInterface::QX11Application>();

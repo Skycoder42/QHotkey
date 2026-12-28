@@ -4,7 +4,7 @@ A global shortcut/hotkey for Desktop Qt-Applications.
 The QHotkey is a class that can be used to create hotkeys/global shortcuts, aka shortcuts that work everywhere, independent of the application state. This means your application can be active, inactive, minimized or not visible at all and still receive the shortcuts.
 
 ## Features
-- Works on Windows, Mac and X11
+- Works on Windows, Mac, X11 and on some Wayland compositors (see Wayland section below)
 - Easy to use, can use `QKeySequence` for easy shortcut input
 - Supports almost all common keys (Depends on OS & Keyboard-Layout)
 - Allows direct input of Key/Modifier-Combinations
@@ -12,11 +12,16 @@ The QHotkey is a class that can be used to create hotkeys/global shortcuts, aka 
 - Thread-Safe - Can be used on all threads (See section Thread safety)
 - Allows usage of native keycodes and modifiers, if needed
 
-**Note:** For now Wayland is not supported, as it is simply not possible to register a global shortcut with wayland. For more details, or possible Ideas on how to get Hotkeys working on wayland, see [Issue #14](https://github.com/Skycoder42/QHotkey/issues/14).
+**Note:** Wayland is only supported on compositors that implement the experimental [xx-hotkey-v1](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/experimental/xx-hotkey/xx-hotkey-v1.xml) protocol, and only when building with Qt 6.5 or later. Use `QHotkey::isPlatformSupported()` to find out at runtime. See section Wayland for details.
 
 ## Building
 
 QHotkey supports both Qt6 and Qt5. When using Qt6, version 6.2.0 or later required. It can be built using the CMake building system.
+
+On Linux and other Unix systems the X11 and the Wayland backend are built into the same library, and the one matching Qt's platform plugin is picked at runtime. The Wayland backend needs Qt 6.5 or later, `wayland-client`, `xkbcommon` (1.0 or later) and `wayland-scanner`. It is built automatically if all of them are found. The following CMake options control this:
+
+- `QHOTKEY_WAYLAND`: `AUTO` (default), `ON` to fail the configuration if a requirement is missing, or `OFF`
+- `QHOTKEY_X11`: `ON` (default) or `OFF`, for a library without any X11 dependency
 
 ### CMake
 
@@ -92,6 +97,10 @@ By default, QHotkey prints some warning messages if something goes wrong (For ex
 QLoggingCategory::setFilterRules(QStringLiteral("QHotkey.warning=false"));
 ```
 This will turn all warnings of QHotkey of (It only uses warnings for now, that's why this is enough). For more information about all the things you can do with the logging categories, check the Qt-Documentation
+
+## Wayland
+
+On Wayland, hotkeys are bound through the [xx-hotkey-v1](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/experimental/xx-hotkey/xx-hotkey-v1.xml) protocol when advertised by the compositor. If the compositor does not implement that protocol, then global shortcuts will not work.
 
 ## Thread safety
 The QHotkey class itself is reentrant - which means you can create as many instances as required on any thread. This allows you to use the QHotkey on all threads. **But** you should never use the QHotkey instance on a thread that is different from the one the instance belongs to! Internally the system uses a singleton instance that handles the hotkey events and distributes them to the QHotkey instances. This internal class is completely threadsafe.
